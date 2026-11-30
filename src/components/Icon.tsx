@@ -35,6 +35,7 @@ const paths = {
   shieldCheck: 'M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z M9 12l2 2 4-4',
   alertTriangle: 'M12 4l9 16H3l9-16z M12 10v4 M12 17.5v.01',
   alertCircle: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M12 8v5 M12 16.5v.01',
+  close: 'M6 6l12 12 M18 6L6 18',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   lock: 'M7 11h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z M8 11V8a4 4 0 0 1 8 0v3',
   bell: 'M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8 M10 21a2 2 0 0 0 4 0',

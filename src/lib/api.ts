@@ -18,7 +18,7 @@
 import { config } from './config';
 import { ApiError } from './errors';
 import type { NotificationPrefs } from './prefs';
-import type { Dashboard, DeviceInfo, SecretKey, Server, Session, SessionUser, SessionWorkspace, Tag, VaultProject, Workflow } from './types';
+import type { Dashboard, DeviceInfo, SecretKey, SecretVersion, Server, Session, SessionUser, SessionWorkspace, Tag, VaultProject, Workflow } from './types';
 
 /**
  * Client for the N-Ops Main API. Linking follows the Admin UI: the web app makes a one-time device
@@ -49,6 +49,15 @@ export interface Api {
   /** Keys live under a project + tag; the API requires `tagId`. */
   listSecrets(session: Session, projectId: number, tagId: number): Promise<SecretKey[]>;
   revealSecret(session: Session, secretId: number, version: number): Promise<string>;
+  createVaultProject(session: Session, name: string, description: string): Promise<void>;
+  updateVaultProject(session: Session, project: VaultProject, name: string, description: string): Promise<void>;
+  deleteVaultProject(session: Session, projectId: number): Promise<void>;
+  createSecret(session: Session, projectId: number, tagId: number, name: string, value: string, isHidden: boolean, note: string): Promise<void>;
+  /** A new value becomes a new version and the one in use. */
+  addSecretVersion(session: Session, key: SecretKey, value: string, isHidden: boolean, note: string): Promise<void>;
+  listSecretVersions(session: Session, key: SecretKey): Promise<SecretVersion[]>;
+  rollbackSecret(session: Session, secretId: number, version: number): Promise<void>;
+  deleteSecret(session: Session, key: SecretKey): Promise<void>;
   listWorkflows(session: Session): Promise<Workflow[]>;
   runWorkflow(session: Session, workflowId: number): Promise<void>;
   registerPush(session: Session, pushToken: string, platform: 'ios' | 'android', prefs: NotificationPrefs): Promise<void>;
@@ -282,19 +291,62 @@ export const api: Api = {
     await authed<void>(session, `/workflow/run/${encodeURIComponent(runId)}/${approve ? 'approve' : 'reject'}`, { method: 'POST', soft: true });
   },
   async listVaultProjects(session) {
-    const raw = await authed<Array<{ project_id: number; project_name: string }>>(session, '/vault/project/list?limit=100&offset=0');
-    return raw.map((p) => ({ projectId: p.project_id, projectName: p.project_name }));
+    const raw = await authed<Array<{ project_id: number; project_name: string; details: Record<string, unknown> | null }>>(session, '/vault/project/list?limit=100&offset=0');
+    return raw.map((p) => ({
+      projectId: p.project_id,
+      projectName: p.project_name,
+      description: typeof p.details?.description === 'string' ? p.details.description : '',
+      details: p.details ?? {},
+    }));
   },
   async listSecrets(session, projectId, tagId) {
     const r = await authed<{ data: Array<{ secret_id: number; secret_name: string; current_version: number; is_hidden: boolean; updated_at: string }> }>(
       session,
       `/vault/secret/keys/list?project_id=${projectId}&tag_id=${tagId}&limit=100&offset=0`,
     );
-    return r.data.map((k) => ({ secretId: k.secret_id, name: k.secret_name, currentVersion: k.current_version, isHidden: k.is_hidden, updatedAt: k.updated_at }));
+    return r.data.map((k) => ({ secretId: k.secret_id, projectId, tagId, name: k.secret_name, currentVersion: k.current_version, isHidden: k.is_hidden, updatedAt: k.updated_at }));
   },
   async revealSecret(session, secretId, version) {
     const r = await authed<{ secret_value: string }>(session, `/vault/secret/keys/read/${secretId}/${version}`);
     return r.secret_value;
+  },
+  // `details` replaces the stored JSON, so updates pass the project's current one back. Writes answer 201/204 with no body.
+  async createVaultProject(session, name, description) {
+    await authed<void>(session, '/vault/project/create', { method: 'POST', json: { project_name: name.trim(), details: { description: description.trim() } } });
+  },
+  async updateVaultProject(session, project, name, description) {
+    await authed<void>(session, `/vault/project/update/${project.projectId}`, {
+      method: 'PUT',
+      json: { project_name: name.trim(), details: { ...project.details, description: description.trim() } },
+    });
+  },
+  async deleteVaultProject(session, projectId) {
+    await authed<void>(session, `/vault/project/delete/${projectId}`, { method: 'DELETE' });
+  },
+  async createSecret(session, projectId, tagId, name, value, isHidden, note) {
+    await authed<void>(session, '/vault/secret/keys/create', {
+      method: 'POST',
+      json: { project_id: projectId, tag_id: tagId, secret_name: name, secret_value: value, hide_from_ui: isHidden, details: { note: note.trim() || 'Initial' } },
+    });
+  },
+  async addSecretVersion(session, key, value, isHidden, note) {
+    await authed<void>(session, '/vault/secret/keys/update', {
+      method: 'PUT',
+      json: { project_id: key.projectId, secret_id: key.secretId, tag_id: key.tagId, secret_value: value, hide_from_ui: isHidden, details: note.trim() ? { note: note.trim() } : {} },
+    });
+  },
+  async listSecretVersions(session, key) {
+    const r = await authed<{ data: Array<{ version_number: number; is_hidden: boolean; details: { note?: string } | null; created_at: string }> }>(
+      session,
+      `/vault/secret/keys/list-versions?project_id=${key.projectId}&tag_id=${key.tagId}&secret_id=${key.secretId}&limit=100&offset=0`,
+    );
+    return r.data.map((v) => ({ version: v.version_number, isHidden: v.is_hidden, createdAt: v.created_at, note: v.details?.note ?? '' }));
+  },
+  async rollbackSecret(session, secretId, version) {
+    await authed<void>(session, `/vault/secret/keys/rollback/${secretId}/${version}`, { method: 'PATCH' });
+  },
+  async deleteSecret(session, key) {
+    await authed<void>(session, `/vault/secret/keys/delete?project_id=${key.projectId}&tag_id=${key.tagId}&secret_id=${key.secretId}`, { method: 'DELETE' });
   },
   async listWorkflows(session) {
     // The route the Admin UI plans (`GET /workflow/list`); empty until the server has it.

@@ -107,14 +107,26 @@ export interface Dashboard {
 export interface VaultProject {
   projectId: number;
   projectName: string;
+  description: string;
+  /** The API's free-form JSON; kept so a rename doesn't drop keys other clients stored. */
+  details: Record<string, unknown>;
 }
 
 export interface SecretKey {
   secretId: number;
+  projectId: number;
+  tagId: number;
   name: string;
   currentVersion: number;
   isHidden: boolean;
   updatedAt: string;
+}
+
+export interface SecretVersion {
+  version: number;
+  isHidden: boolean;
+  createdAt: string;
+  note: string;
 }
 
 export interface Workflow {

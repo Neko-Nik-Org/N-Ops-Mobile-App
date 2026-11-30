@@ -75,4 +75,20 @@ describe('api', () => {
     expect(fetchMock.mock.calls[0][0]).toBe('https://api.acme.dev/auth/device/logout');
     expect(fetchMock.mock.calls[0][1].method).toBe('DELETE');
   });
+
+  it('create project posts the name and keeps the description in details; rename keeps other details', async () => {
+    fetchMock.mockResolvedValue(reply(201, ''));
+    await api.createVaultProject(session, ' pay ', ' d ');
+    expect(fetchMock.mock.calls[0][0]).toBe('https://api.acme.dev/vault/project/create');
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ project_name: 'pay', details: { description: 'd' } });
+    await api.updateVaultProject(session, { projectId: 7, projectName: 'pay', description: '', details: { owner: 'x' } }, 'pay2', 'e');
+    expect(fetchMock.mock.calls[1][0]).toBe('https://api.acme.dev/vault/project/update/7');
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).details).toEqual({ owner: 'x', description: 'e' });
+  });
+
+  it('create secret sends project, tag and hide flag', async () => {
+    fetchMock.mockResolvedValue(reply(201, ''));
+    await api.createSecret(session, 7, 3, 'DB_URL', 'v', true, 'first');
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ project_id: 7, tag_id: 3, secret_name: 'DB_URL', secret_value: 'v', hide_from_ui: true, details: { note: 'first' } });
+  });
 });
