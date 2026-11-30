@@ -20,7 +20,7 @@ import { Platform } from 'react-native';
 
 import type { DeviceInfo as Info } from './types';
 
-export function deviceInfo(): Info {
+export async function deviceInfo(): Promise<Info> {
   const model = DeviceInfo.getModel();
   return {
     identifier: DeviceInfo.getUniqueIdSync(),
@@ -28,5 +28,11 @@ export function deviceInfo(): Info {
     platform: Platform.OS === 'ios' ? 'ios' : 'android',
     osVersion: DeviceInfo.getSystemVersion(),
     model,
+    manufacturer: DeviceInfo.getManufacturerSync(),
+    // Android build fingerprint; iOS has none, so fall back to the vendor id.
+    fingerprint: Platform.OS === 'android' ? DeviceInfo.getFingerprintSync() : DeviceInfo.getUniqueIdSync(),
+    appVersion: DeviceInfo.getVersion(),
+    // The phone's own network address (Wi-Fi/mobile), not its public one.
+    ipAddress: await DeviceInfo.getIpAddress().catch(() => 'unknown'),
   };
 }

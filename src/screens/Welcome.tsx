@@ -16,7 +16,7 @@
  */
 
 import { useRouter } from '@/lib/router';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -87,6 +87,12 @@ export default function Welcome() {
   const artScale = land
     ? Math.max(0.4, Math.min(1, (H - top - bottom - 44 - 12 - 8 - 16 - 56 - 40) / ART_H, (W / 2 - 36) / ART_W))
     : Math.max(0.62, Math.min(1, (H - fixed) / ART_H, (W - 48) / ART_W));
+
+  // Rotation changes the page width but not the pixel offset, so re-snap to the current page.
+  useEffect(() => {
+    scroller.current?.scrollTo({ x: index * W, animated: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [W]);
 
   const goTo = (i: number) => {
     scroller.current?.scrollTo({ x: i * W, animated: true });

@@ -196,7 +196,7 @@ export default function Linking() {
       if (!server) throw new ApiError('no_server', 'Add your server address to link with a typed code.');
       const t0 = Date.now();
       if (userId === null) throw new ApiError('invalid_code', 'Enter the user ID shown next to the code.');
-      const result = await api.linkDevice(server, userId, code, deviceInfo());
+      const result = await api.linkDevice(server, userId, code, await deviceInfo());
       await wait(Math.max(0, 450 - (Date.now() - t0)));
       setCurrent(1);
 

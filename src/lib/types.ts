@@ -48,6 +48,10 @@ export interface DeviceInfo {
   platform: 'ios' | 'android';
   osVersion: string;
   model: string;
+  manufacturer: string;
+  fingerprint: string;
+  appVersion: string;
+  ipAddress: string;
 }
 
 export interface FleetSummary {

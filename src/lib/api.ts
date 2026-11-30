@@ -251,7 +251,14 @@ export const api: Api = {
         device_name: device.name,
         device_type: device.platform,
         device_identifier: device.identifier,
-        device_details: { os_version: device.osVersion, model: device.model },
+        device_details: {
+          os_version: device.osVersion,
+          model: device.model,
+          manufacturer: device.manufacturer,
+          fingerprint: device.fingerprint,
+          app_version: device.appVersion,
+          ip_address: device.ipAddress,
+        },
       },
     });
     const r = await refresh(server, userId, device.identifier, refresh_token, '');
