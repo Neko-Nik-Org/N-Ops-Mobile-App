@@ -47,7 +47,7 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>N-Ops uses Face ID to unlock the app and confirm approvals.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string>N-Ops uses your location to show relevant device and task information.</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

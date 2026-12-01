@@ -86,8 +86,8 @@ android {
         applicationId "com.nekonik.nops"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode System.getenv("ANDROID_VERSION_CODE")?.toInteger() ?: 2 // CI overrides
-        versionName "1.0.1"
+        versionCode System.getenv("ANDROID_VERSION_CODE")?.toInteger() ?: 3 // CI overrides
+        versionName "1.0.2"
     }
     signingConfigs {
         debug {
