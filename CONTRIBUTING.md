@@ -35,7 +35,7 @@ npm run ios             # or: npm run android
    `theme/`. The drawer menu lives in `src/lib/menu.ts` and mirrors the Admin UI sidebar.
 3. Every source file starts with the GPL-3.0 license header used in the existing files.
 4. Add or update tests in `__tests__/` for what you changed.
-5. Check your work. CI runs the same checks on every pull request:
+5. Check your work:
 
    ```bash
    npm run lint && npm run typecheck && npm test

@@ -53,6 +53,7 @@ export default function Scan() {
   const [explain, setExplain] = useState(false);
   const [focused, setFocused] = useState(false);
   const [torch, setTorch] = useState(false);
+  const [cameraError, setCameraError] = useState('');
   const [hint, setHint] = useState<Hint>('searching');
   const handled = useRef(false);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -120,7 +121,7 @@ export default function Scan() {
     <View style={[styles.root, { backgroundColor: brand.camera.bg }]}>
       <StatusBar barStyle="light-content" />
       {granted && focused ? (
-        device ? <Camera style={StyleSheet.absoluteFill} device={device} isActive torch={torch && device.hasTorch ? 'on' : 'off'} codeScanner={scanner} /> : null
+        device ? <Camera style={StyleSheet.absoluteFill} device={device} isActive torch={torch && device.hasTorch ? 'on' : 'off'} codeScanner={scanner} onError={(e) => setCameraError(e.code)} /> : null
       ) : null}
 
       {/* Scrim with a rounded hole, then the gradient corner brackets. */}
@@ -204,6 +205,11 @@ export default function Scan() {
         <Text f="display600" size={20} lh={26} ls={-0.2} color={brand.camera.text} align="center">
           Scan your admin panel QR
         </Text>
+        {cameraError ? (
+          <Text f="mono400" size={12} lh={16} color="#FFB547" align="center">
+            Camera error: {cameraError}
+          </Text>
+        ) : null}
       </View>
 
       <View style={[styles.sheet, { backgroundColor: colors.surface, paddingBottom: insets.bottom + 6 }, land && styles.sheetLand]}>

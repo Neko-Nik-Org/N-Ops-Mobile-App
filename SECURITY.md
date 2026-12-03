@@ -38,7 +38,7 @@ There are no routine version-bump pull requests.
 
 ## Scope
 
-In scope: this repository's code (including the iOS and Android projects) and its CI configuration.
+In scope: this repository's code (including the iOS and Android projects).
 
 Issues in the backend belong to the
 [N-Ops Main API](https://github.com/Neko-Nik-Org/N-Ops-Main-API) and should be reported there.
