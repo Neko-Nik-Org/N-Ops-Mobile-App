@@ -78,12 +78,12 @@ describe('api', () => {
 
   it('create project posts the name and keeps the description in details; rename keeps other details', async () => {
     fetchMock.mockResolvedValue(reply(201, ''));
-    await api.createVaultProject(session, ' pay ', ' d ');
+    await api.createVaultProject(session, ' pay ', ' d ', [2]);
     expect(fetchMock.mock.calls[0][0]).toBe('https://api.acme.dev/vault/project/create');
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ project_name: 'pay', details: { description: 'd' } });
-    await api.updateVaultProject(session, { projectId: 7, projectName: 'pay', description: '', details: { owner: 'x' } }, 'pay2', 'e');
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ project_name: 'pay', details: { description: 'd', environments: [2] } });
+    await api.updateVaultProject(session, { projectId: 7, projectName: 'pay', description: '', createdAt: '', updatedAt: '', environments: null, details: { owner: 'x' } }, 'pay2', 'e', [3]);
     expect(fetchMock.mock.calls[1][0]).toBe('https://api.acme.dev/vault/project/update/7');
-    expect(JSON.parse(fetchMock.mock.calls[1][1].body).details).toEqual({ owner: 'x', description: 'e' });
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).details).toEqual({ owner: 'x', description: 'e', environments: [3] });
   });
 
   it('create secret sends project, tag and hide flag', async () => {

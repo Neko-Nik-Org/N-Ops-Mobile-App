@@ -108,6 +108,10 @@ export interface VaultProject {
   projectId: number;
   projectName: string;
   description: string;
+  createdAt: string;
+  updatedAt: string;
+  /** Tag ids of the project's environments (`details.environments`); null = made before they were picked, so every tag. */
+  environments: number[] | null;
   /** The API's free-form JSON; kept so a rename doesn't drop keys other clients stored. */
   details: Record<string, unknown>;
 }
@@ -126,6 +130,7 @@ export interface SecretVersion {
   version: number;
   isHidden: boolean;
   createdAt: string;
+  createdBy: string;
   note: string;
 }
 

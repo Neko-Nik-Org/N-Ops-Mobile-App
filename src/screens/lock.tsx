@@ -20,7 +20,7 @@ import { BackHandler, Modal, Pressable, ScrollView, StyleSheet, View } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconTile } from '@/components/Bits';
-import { PrimaryButton, SecondaryButton, TextButton } from '@/components/Buttons';
+import { PrimaryButton, RoundIconButton, SecondaryButton, TextButton } from '@/components/Buttons';
 import { LogoMark } from '@/components/Logo';
 import { PinPad, type PinState } from '@/components/PinPad';
 import { Text, type as T } from '@/components/Text';
@@ -32,7 +32,7 @@ import { Haptics } from '@/lib/haptics';
 import { resetTo } from '@/lib/nav';
 import { PIN_LENGTH, triesLeft, verifyPin, waitLeftMs } from '@/lib/pin';
 import { loadPrefs, resetAccountPrefs, savePrefs } from '@/lib/prefs';
-import { ownerConfirmed } from '@/lib/ownerConfirm';
+import { ownerCancelled, ownerConfirmed } from '@/lib/ownerConfirm';
 import { useLocalSearchParams, useRouter } from '@/lib/router';
 import { useSession } from '@/lib/session';
 import { useColumn } from '@/theme/layout';
@@ -48,6 +48,7 @@ const clock = (ms: number) => {
  * Unlock with PIN: the keypad shows first. If Face ID / fingerprint is on, the bottom-left key offers it on demand.
  * 3 wrong PINs: wait 5 minutes (biometrics still work). 9 wrong in total: the phone unlinks itself.
  * `resume=1` means we were opened over the screen the user left, so success goes back to it.
+ * `confirm=1` means it only checks the owner before an action (viewing a secret…), so there's no welcome or profile, and Back cancels the action.
  */
 export default function Lock() {
   const router = useRouter();
@@ -55,7 +56,7 @@ export default function Lock() {
   const insets = useSafeAreaInsets();
   const { land } = useColumn();
   const { session, clear } = useSession();
-  const { resume } = useLocalSearchParams<{ resume?: string }>();
+  const { resume, confirm } = useLocalSearchParams<{ resume?: string; confirm?: string }>();
   const [pin, setPin] = useState('');
   const [state, setState] = useState<PinState>('idle');
   const [left, setLeft] = useState<number | null>(null);
@@ -69,11 +70,21 @@ export default function Lock() {
   const [unlinking, setUnlinking] = useState(false);
   const busy = useRef(false);
 
-  // The keypad is the only way past this screen; Android back must not skip it.
+  // Not while a PIN is being checked: its success would then go back a second time.
+  const canCancel = !!confirm && state !== 'verifying' && state !== 'success';
+  const cancel = useCallback(() => {
+    ownerCancelled();
+    router.back();
+  }, [router]);
+
+  // The keypad is the only way past a lock; Android back must not skip it. It only cancels a confirmation.
   useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (canCancel) cancel();
+      return true;
+    });
     return () => sub.remove();
-  }, []);
+  }, [canCancel, cancel]);
 
   const finish = useCallback(async () => {
     Haptics.success();
@@ -182,7 +193,7 @@ export default function Lock() {
   const messageColor = state === 'wrong' || state === 'locked' ? colors.critText : state === 'success' ? colors.accent : state === 'verifying' ? colors.text2 : colors.muted;
   const bioKey = bioOn && bio ? { icon: bio.kind === 'fingerprint' ? ('fingerprint' as const) : ('faceId' as const), label: `Unlock with ${bio.label}`, onPress: () => void tryBio(bio) } : undefined;
 
-  const who = (
+  const who = confirm ? null : (
     <View style={{ alignItems: 'center' }}>
       <View style={styles.avatarWrap}>
         <View style={[styles.avatar, { backgroundImage: brand.gradientDiagonal }]}>
@@ -235,7 +246,7 @@ export default function Lock() {
             <View style={{ flex: 1, alignItems: 'center' }}>{pad('keys')}</View>
           </View>
         ) : (
-          <View style={{ alignItems: 'center', gap: 28 }}>
+          <View style={{ alignItems: 'center', gap: 28, marginTop: confirm ? 'auto' : 0 }}>
             {who}
             {pad('all')}
           </View>
@@ -244,6 +255,11 @@ export default function Lock() {
           <TextButton label="Forgot PIN?" color={colors.muted} size={14} onPress={() => setForgot(true)} />
         </View>
       </ScrollView>
+      {canCancel ? (
+        <View style={{ position: 'absolute', top: insets.top + 8, left: 16 }}>
+          <RoundIconButton icon="chevronLeft" accessibilityLabel="Back" onPress={cancel} background={colors.raised} color={colors.text} />
+        </View>
+      ) : null}
 
       <Modal transparent animationType="fade" visible={forgot} onRequestClose={() => setForgot(unlinking)} supportedOrientations={['portrait', 'landscape']}>
         <Pressable style={[styles.scrim, { backgroundColor: colors.sheetScrim }]} onPress={() => !unlinking && setForgot(false)} accessibilityLabel="Close" />

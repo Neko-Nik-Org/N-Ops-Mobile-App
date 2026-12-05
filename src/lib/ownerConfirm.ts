@@ -27,6 +27,12 @@ export const ownerConfirmed = () => {
   pending = null;
 };
 
+/** Called by the lock screen when the user backs out of a confirmation: the action doesn't happen. */
+export const ownerCancelled = () => {
+  pending?.(false);
+  pending = null;
+};
+
 /**
  * Proves the person holding the phone is its owner before a sensitive action (approving, copying a secret).
  * Face ID / fingerprint when the phone has it; otherwise the app PIN, so the check is never skipped.
@@ -36,6 +42,6 @@ export async function confirmOwner(prompt: string): Promise<boolean> {
   if (!(await hasPin())) return false;
   return new Promise<boolean>((resolve) => {
     pending = resolve;
-    router.push({ pathname: '/lock', params: { resume: '1' } });
+    router.push({ pathname: '/lock', params: { resume: '1', confirm: '1' } });
   });
 }

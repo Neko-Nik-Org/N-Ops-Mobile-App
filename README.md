@@ -1,34 +1,12 @@
 # N-Ops Mobile App
 
-**Mobile app (iOS and Android, phone and tablet) for [N-Ops](https://nops.app), the open-source infrastructure control plane by Neko Nik, in partnership with YSPL.**
+Mobile app (iOS and Android, phone and tablet) for [N-Ops](https://nops.app), the open-source infrastructure control plane by Neko Nik, in partnership with YSPL.
 
-> One platform. Complete infrastructure control.
+**Documentation: [docs.nops.app/mobile](https://docs.nops.app/mobile)** · [Link your phone](https://docs.nops.app/mobile/link-your-phone) · [App lock](https://docs.nops.app/mobile/app-lock) · [Project status](https://docs.nops.app/get-started/status)
 
-- Mobile app repository: https://github.com/Neko-Nik-Org/N-Ops-Mobile-App
-- Backend (Main API): https://github.com/Neko-Nik-Org/N-Ops-Main-API
-- Web admin console: https://github.com/Neko-Nik-Org/N-Ops-Admin-UI
-
-## Project status
-
-The app follows the [Main API](https://github.com/Neko-Nik-Org/N-Ops-Main-API) and mirrors the
-[Admin UI](https://github.com/Neko-Nik-Org/N-Ops-Admin-UI) menu. Some parts are wired to the
-backend, and others are placeholders for planned features.
-
-| Area                                                                  | Status                                                |
-| --------------------------------------------------------------------- | ----------------------------------------------------- |
-| Link this phone (QR code or typed code, session renewal, unlink)      | ✅ Live (`/auth/device/*`, `/auth/verify`)            |
-| Tag list and tag scoping                                              | 🚧 List is live (`/tag/list`); data isn't filtered yet |
-| Overview, Servers, Approvals, Alerts                                  | 🚧 Layout ready, waiting on backend endpoints         |
-| Vault, Tools, Metrics, Workflows, Service management/logs, Admin pages | 📋 Planned (menu entries show a placeholder)          |
-
-## Features
-
-- Drawer navigation with the Admin UI menu (a permanent side panel on wide tablets)
-- Portrait and landscape on phones and tablets
-- Tag picker that scopes the whole app
-- Linking by scanning a QR code from the Admin UI, with biometric unlock for approvals
-- Light, dark, and system themes
-- Session tokens kept in the device Keychain/Keystore and sent in the `x-nops-token` header
+Linking a phone, the app lock and the Vault (projects and variables) work with the
+[Main API](https://github.com/Neko-Nik-Org/N-Ops-Main-API). Other pages are still waiting on the backend
+or are planned.
 
 ## Tech stack
 
@@ -60,13 +38,26 @@ npm run ios        # or: npm run android
 | `npm test`          | Jest                       |
 
 To link a phone, open **Account › Devices** in the Admin UI and scan the QR code (or type the user
-ID and one-time code).
+ID and one-time code). See [Link your phone](https://docs.nops.app/mobile/link-your-phone).
 
 ## Contributing
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues privately, as described in
 [SECURITY.md](SECURITY.md).
+
+## Links
+
+| | |
+| --- | --- |
+| **Documentation** | [Home](https://docs.nops.app) · [Get started](https://docs.nops.app/get-started) · [Quickstart](https://docs.nops.app/get-started/quickstart) · [Project status](https://docs.nops.app/get-started/status) · [Architecture](https://docs.nops.app/get-started/concepts/architecture) · [Guides](https://docs.nops.app/guides) · [Self-hosting](https://docs.nops.app/self-hosting) · [Agent](https://docs.nops.app/agent) · [API](https://docs.nops.app/api) · [Mobile](https://docs.nops.app/mobile) · [Security](https://docs.nops.app/security) · [Contributing](https://docs.nops.app/contributing) · [Changelog](https://docs.nops.app/changelog) |
+| **Repositories** | [Main API](https://github.com/Neko-Nik-Org/N-Ops-Main-API) · [Admin UI](https://github.com/Neko-Nik-Org/N-Ops-Admin-UI) · [Mobile App](https://github.com/Neko-Nik-Org/N-Ops-Mobile-App) · [Agent](https://github.com/Neko-Nik-Org/N-Ops-Agent) · [Docs](https://github.com/Neko-Nik-Org/N-Ops-Docs) · [Website](https://github.com/Neko-Nik-Org/N-Ops-WebSite) · [PLD Cron](https://github.com/Neko-Nik-Org/N-Ops-PLD-Cron) · [Organization](https://github.com/Neko-Nik-Org) |
+| **Docker images** | [Main API](https://hub.docker.com/r/neko7nik/n-ops-main-api) · [Admin UI](https://hub.docker.com/r/neko7nik/n-ops-admin-ui) · [PLD Cron](https://hub.docker.com/r/neko7nik/n-ops-pld-cron) |
+| **Website** | [nops.app](https://nops.app) · [Pricing](https://nops.app/pricing) · [Roadmap](https://nops.app/roadmap) · [FAQ](https://nops.app/faq) · [Waitlist](https://nops.app/waitlist) · [Press](https://nops.app/press) · [YouTube](https://www.youtube.com/watch?v=ljCA4-unSYY) |
+| **Help** | [Contact](https://nops.app/contact) · [Feedback](https://nops.app/feedback) · [Issues](https://github.com/Neko-Nik-Org/N-Ops-Main-API/issues) · [Releases](https://github.com/Neko-Nik-Org/N-Ops-Main-API/releases) · [Report a vulnerability](https://nops.app/security) |
+| **Support the project** | [GitHub Sponsors](https://github.com/sponsors/Neko-Nik) · [Buy Me a Coffee](https://buymeacoffee.com/nekonik) · [PayPal](https://paypal.me/tnr777) |
+| **Legal** | [Privacy](https://nops.app/privacy) · [Terms](https://nops.app/terms) · [GPL v3.0](https://nops.app/gpl) |
+| **Company** | [Neko Nik](https://nekonik.org) · [YSPL](https://www.yukthi.com) |
 
 ## License
 

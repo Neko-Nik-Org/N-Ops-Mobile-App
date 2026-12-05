@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Vault, following the Admin UI for what the API supports: a searchable project list scoped by the tag picker, project environments, and a project page with that environment's variables (filter, sort, reveal, copy, `.env` import and export to the clipboard) and a page per variable with versions, rollback and delete. Revealing, copying, exporting, rolling back and deleting ask for Face ID / PIN.
 - Landscape on every screen (including iPhone) and a layout for tablets: a centered column in
   portrait, full width in landscape, and a permanent side drawer from 900 px wide.
 - Drawer navigation replacing the bottom tabs, with every Admin UI menu entry except Super admin.

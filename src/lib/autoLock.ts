@@ -45,10 +45,14 @@ export function useAutoLock() {
       leftAt.current = null;
       wentBackground.current = false;
       if (!t || !real || !session) return;
-      const name = navRef.isReady() ? navRef.getCurrentRoute()?.name : undefined;
-      if (!name || !DRAWER_ROUTES.includes(name)) return;
+      const route = navRef.isReady() ? navRef.getCurrentRoute() : undefined;
+      // A PIN confirmation can be backed out of, so after a long absence it has to become a real lock.
+      const confirming = route?.name === 'lock' && !!(route.params as { confirm?: string } | undefined)?.confirm;
+      if (!route || !(confirming || DRAWER_ROUTES.includes(route.name))) return;
       void loadPrefs().then(async (p) => {
-        if (Date.now() - t >= p.autoLockMs && (await hasPin())) router.push({ pathname: '/lock', params: { resume: '1' } });
+        if (Date.now() - t < p.autoLockMs || !(await hasPin())) return;
+        if (confirming) navRef.setParams({ confirm: undefined });
+        else router.push({ pathname: '/lock', params: { resume: '1' } });
       });
     });
     return () => sub.remove();

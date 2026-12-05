@@ -16,7 +16,7 @@
  */
 
 import { type ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View, type TextInputProps } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View, type TextInputProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/ThemeProvider';
@@ -31,9 +31,14 @@ export function FormSheet({ title, visible, onClose, error, children }: { title:
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
+  // A text box removed while still focused logs a "dispatchCommand ... isn't a native component" error, so let go of it first.
+  const close = () => {
+    Keyboard.dismiss();
+    onClose();
+  };
   return (
-    <Modal transparent animationType="slide" visible={visible} onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
-      <Pressable style={[styles.scrim, { backgroundColor: colors.sheetScrim }]} onPress={onClose} accessibilityLabel="Close" />
+    <Modal transparent animationType="slide" visible={visible} onRequestClose={close} supportedOrientations={['portrait', 'landscape']}>
+      <Pressable style={[styles.scrim, { backgroundColor: colors.sheetScrim }]} onPress={close} accessibilityLabel="Close" />
       <KeyboardAvoidingView behavior="padding">
         <View style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.line, paddingBottom: insets.bottom + 20, maxHeight: height * 0.9 }]}>
           <ScrollView style={styles.body} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 18 }}>
@@ -41,7 +46,7 @@ export function FormSheet({ title, visible, onClose, error, children }: { title:
               <Text f="display600" size={22} lh={28} color={colors.textStrong} accessibilityRole="header" style={styles.title}>
                 {title}
               </Text>
-              <PressableScale accessibilityLabel="Close" onPress={onClose} style={styles.close}>
+              <PressableScale accessibilityLabel="Close" onPress={close} style={styles.close}>
                 <Icon name="close" size={20} color={colors.muted} />
               </PressableScale>
             </View>

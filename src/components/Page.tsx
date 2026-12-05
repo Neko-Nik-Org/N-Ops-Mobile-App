@@ -31,6 +31,7 @@ const BOTTOM_SPACE = 32;
 /** Page frame from the design: big title, optional right action, then the content. */
 export function Screen({
   title,
+  leading,
   action,
   loading,
   error,
@@ -39,6 +40,8 @@ export function Screen({
   children,
 }: {
   title: string;
+  /** Drawn before the title (a project's letter tile). */
+  leading?: ReactNode;
   action?: ReactNode;
   loading?: boolean;
   error?: string | null;
@@ -67,6 +70,7 @@ export function Screen({
         }
       >
         <View style={styles.head}>
+          {leading}
           <Text
             f="display600"
             size={32}

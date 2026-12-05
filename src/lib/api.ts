@@ -49,8 +49,8 @@ export interface Api {
   /** Keys live under a project + tag; the API requires `tagId`. */
   listSecrets(session: Session, projectId: number, tagId: number): Promise<SecretKey[]>;
   revealSecret(session: Session, secretId: number, version: number): Promise<string>;
-  createVaultProject(session: Session, name: string, description: string): Promise<void>;
-  updateVaultProject(session: Session, project: VaultProject, name: string, description: string): Promise<void>;
+  createVaultProject(session: Session, name: string, description: string, environments: number[]): Promise<void>;
+  updateVaultProject(session: Session, project: VaultProject, name: string, description: string, environments: number[]): Promise<void>;
   deleteVaultProject(session: Session, projectId: number): Promise<void>;
   createSecret(session: Session, projectId: number, tagId: number, name: string, value: string, isHidden: boolean, note: string): Promise<void>;
   /** A new value becomes a new version and the one in use. */
@@ -250,6 +250,24 @@ async function overview(session: Session, tagId: number | null): Promise<Dashboa
   };
 }
 
+/** Rows per request on vault lists (the API's page size). */
+const PAGE = 100;
+
+/** Every row of a `{ total_count, data }` list. */
+async function allRows<T>(session: Session, path: string): Promise<T[]> {
+  const rows: T[] = [];
+  for (;;) {
+    const page = await authed<{ total_count: number; data: T[] }>(session, `${path}&limit=${PAGE}&offset=${rows.length}`);
+    rows.push(...page.data);
+    if (!page.data.length || !(rows.length < page.total_count)) return rows;
+  }
+}
+
+/** `details.environments` as a list of tag ids, or null when it isn't one. */
+const toEnvironments = (v: unknown): number[] | null => (Array.isArray(v) && v.length && v.every((x) => Number.isInteger(x) && x > 0) ? (v as number[]) : null);
+
+type RawProject = { project_id: number; project_name: string; details: Record<string, unknown> | null; created_at: string; updated_at: string };
+
 export const api: Api = {
   async linkDevice(server, userId, code, device) {
     const { refresh_token } = await request<{ refresh_token: string }>(server, '/auth/device/login', {
@@ -291,33 +309,41 @@ export const api: Api = {
     await authed<void>(session, `/workflow/run/${encodeURIComponent(runId)}/${approve ? 'approve' : 'reject'}`, { method: 'POST', soft: true });
   },
   async listVaultProjects(session) {
-    const raw = await authed<Array<{ project_id: number; project_name: string; details: Record<string, unknown> | null }>>(session, '/vault/project/list?limit=100&offset=0');
+    const raw: RawProject[] = [];
+    for (;;) {
+      const page = await authed<RawProject[]>(session, `/vault/project/list?limit=${PAGE}&offset=${raw.length}`);
+      raw.push(...page);
+      if (page.length < PAGE) break;
+    }
     return raw.map((p) => ({
       projectId: p.project_id,
       projectName: p.project_name,
       description: typeof p.details?.description === 'string' ? p.details.description : '',
+      createdAt: p.created_at,
+      updatedAt: p.updated_at,
+      environments: toEnvironments(p.details?.environments),
       details: p.details ?? {},
     }));
   },
   async listSecrets(session, projectId, tagId) {
-    const r = await authed<{ data: Array<{ secret_id: number; secret_name: string; current_version: number; is_hidden: boolean; updated_at: string }> }>(
+    const rows = await allRows<{ secret_id: number; secret_name: string; current_version: number; is_hidden: boolean; updated_at: string }>(
       session,
-      `/vault/secret/keys/list?project_id=${projectId}&tag_id=${tagId}&limit=100&offset=0`,
+      `/vault/secret/keys/list?project_id=${projectId}&tag_id=${tagId}`,
     );
-    return r.data.map((k) => ({ secretId: k.secret_id, projectId, tagId, name: k.secret_name, currentVersion: k.current_version, isHidden: k.is_hidden, updatedAt: k.updated_at }));
+    return rows.map((k) => ({ secretId: k.secret_id, projectId, tagId, name: k.secret_name, currentVersion: k.current_version, isHidden: k.is_hidden, updatedAt: k.updated_at }));
   },
   async revealSecret(session, secretId, version) {
-    const r = await authed<{ secret_value: string }>(session, `/vault/secret/keys/read/${secretId}/${version}`);
+    const r = await authed<{ secret_value: string }>(session, `/vault/secret/keys/read/${secretId}/${version}`, { soft: true });
     return r.secret_value;
   },
   // `details` replaces the stored JSON, so updates pass the project's current one back. Writes answer 201/204 with no body.
-  async createVaultProject(session, name, description) {
-    await authed<void>(session, '/vault/project/create', { method: 'POST', json: { project_name: name.trim(), details: { description: description.trim() } } });
+  async createVaultProject(session, name, description, environments) {
+    await authed<void>(session, '/vault/project/create', { method: 'POST', json: { project_name: name.trim(), details: { description: description.trim(), environments } } });
   },
-  async updateVaultProject(session, project, name, description) {
+  async updateVaultProject(session, project, name, description, environments) {
     await authed<void>(session, `/vault/project/update/${project.projectId}`, {
       method: 'PUT',
-      json: { project_name: name.trim(), details: { ...project.details, description: description.trim() } },
+      json: { project_name: name.trim(), details: { ...project.details, description: description.trim(), environments } },
     });
   },
   async deleteVaultProject(session, projectId) {
@@ -326,21 +352,21 @@ export const api: Api = {
   async createSecret(session, projectId, tagId, name, value, isHidden, note) {
     await authed<void>(session, '/vault/secret/keys/create', {
       method: 'POST',
-      json: { project_id: projectId, tag_id: tagId, secret_name: name, secret_value: value, hide_from_ui: isHidden, details: { note: note.trim() || 'Initial' } },
+      json: { project_id: projectId, tag_id: tagId, secret_name: name, secret_value: value, hide_from_ui: isHidden, details: { note: note.trim() || 'Initial', created_by: session.user.displayName } },
     });
   },
   async addSecretVersion(session, key, value, isHidden, note) {
     await authed<void>(session, '/vault/secret/keys/update', {
       method: 'PUT',
-      json: { project_id: key.projectId, secret_id: key.secretId, tag_id: key.tagId, secret_value: value, hide_from_ui: isHidden, details: note.trim() ? { note: note.trim() } : {} },
+      json: { project_id: key.projectId, secret_id: key.secretId, tag_id: key.tagId, secret_value: value, hide_from_ui: isHidden, details: { ...(note.trim() ? { note: note.trim() } : {}), created_by: session.user.displayName } },
     });
   },
   async listSecretVersions(session, key) {
-    const r = await authed<{ data: Array<{ version_number: number; is_hidden: boolean; details: { note?: string } | null; created_at: string }> }>(
+    const rows = await allRows<{ version_number: number; is_hidden: boolean; details: { note?: string; created_by?: string } | null; created_at: string }>(
       session,
-      `/vault/secret/keys/list-versions?project_id=${key.projectId}&tag_id=${key.tagId}&secret_id=${key.secretId}&limit=100&offset=0`,
+      `/vault/secret/keys/list-versions?project_id=${key.projectId}&tag_id=${key.tagId}&secret_id=${key.secretId}`,
     );
-    return r.data.map((v) => ({ version: v.version_number, isHidden: v.is_hidden, createdAt: v.created_at, note: v.details?.note ?? '' }));
+    return rows.map((v) => ({ version: v.version_number, isHidden: v.is_hidden, createdAt: v.created_at, createdBy: v.details?.created_by ?? '', note: v.details?.note ?? '' }));
   },
   async rollbackSecret(session, secretId, version) {
     await authed<void>(session, `/vault/secret/keys/rollback/${secretId}/${version}`, { method: 'PATCH' });
