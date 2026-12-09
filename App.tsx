@@ -40,7 +40,7 @@ import PinCreate from './src/screens/pin-create';
 import Scan from './src/screens/scan';
 import Setup from './src/screens/setup';
 import Tabs from './src/screens/Tabs';
-import Welcome from './src/screens/welcome';
+import Welcome from './src/screens/Welcome';
 
 const Stack = createNativeStackNavigator();
 

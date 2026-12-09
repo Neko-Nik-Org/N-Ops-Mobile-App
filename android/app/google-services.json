@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "395667728111",
+    "project_id": "n-ops-neko-nik",
+    "storage_bucket": "n-ops-neko-nik.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:395667728111:android:ca1743e30aeef16a4e1d1a",
+        "android_client_info": {
+          "package_name": "com.nekonik.nops"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD6wm5PnZoFSxnoVrPkQv6fRHvZeYLgehg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

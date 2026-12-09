@@ -15,16 +15,29 @@
  * <https://www.gnu.org/licenses/>.
  */
 
+import { Platform, PermissionsAndroid } from 'react-native';
+import { getMessaging, getToken } from '@react-native-firebase/messaging';
+import Clipboard from '@react-native-clipboard/clipboard';
 import type { NotificationPrefs } from './prefs';
 import type { Session } from './types';
 import { api } from './api';
 
-/** No-op until push is wired. */
-export function configureNotifications() {}
-
-// shortcut: push needs an APNs key + a Firebase project (google-services.json) and a native push module
-// (e.g. @react-native-firebase/messaging); until then we only sync the preferences to the server.
+// shortcut: Android only (FCM, google-services.json is in place). iOS uses raw APNs via
+// @react-native-community/push-notification-ios separately, not wired here yet.
+// Logs + copies the token so it can be pasted into nops-pushctl for local testing; the
+// real Main API registration call (device keypair + signed RegisterDevice) isn't built yet.
 export async function enableNotifications(session: Session, prefs: NotificationPrefs): Promise<boolean> {
   await api.updateNotificationPrefs(session, prefs).catch(() => undefined);
-  return false;
+  if (Platform.OS !== 'android') return false;
+  // messaging().requestPermission() is iOS-only; on Android it's a no-op that always
+  // resolves "granted" (see NativeRNFBTurboMessaging#requestPermission), so Android 13+'s
+  // actual runtime permission has to be requested through PermissionsAndroid instead.
+  if (Platform.Version >= 33) {
+    const result = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+    if (result !== PermissionsAndroid.RESULTS.GRANTED) return false;
+  }
+  const token = await getToken(getMessaging());
+  Clipboard.setString(token);
+  console.log('[push] FCM token (copied to clipboard):', token);
+  return true;
 }

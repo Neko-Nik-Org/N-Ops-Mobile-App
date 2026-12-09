@@ -81,6 +81,15 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
+    // Newer CMake/Ninja (unlike the 3.22.1 bundled by default) are long-path aware on Windows,
+    // which the autolinked codegen build (gesture-handler, screens, svg, safe-area-context) needs:
+    // its generated object-file paths exceed the 260-char Windows limit otherwise.
+    externalNativeBuild {
+        cmake {
+            version "4.0.2"
+        }
+    }
+
     namespace "com.nekonik.nops"
     defaultConfig {
         applicationId "com.nekonik.nops"
@@ -136,4 +145,9 @@ gradle.taskGraph.whenReady { graph ->
     if (releaseBuild && !keystoreFile.exists() && !project.hasProperty('allowDebugSignedRelease')) {
         throw new GradleException('Release build needs android/keystore.properties (storeFile, storePassword, keyAlias, keyPassword). Add -PallowDebugSignedRelease only for local testing.')
     }
+}
+
+// Applied only once google-services.json exists, so the build keeps working until Firebase is configured.
+if (file('google-services.json').exists()) {
+    apply plugin: "com.google.gms.google-services"
 }
