@@ -16,11 +16,18 @@
  */
 
 import { Platform, PermissionsAndroid } from 'react-native';
-import { getMessaging, getToken } from '@react-native-firebase/messaging';
+import { getMessaging, getToken, onMessage } from '@react-native-firebase/messaging';
 import Clipboard from '@react-native-clipboard/clipboard';
 import type { NotificationPrefs } from './prefs';
 import type { Session } from './types';
 import { api } from './api';
+import { handleNopsPushMessage } from './pushDecrypt';
+
+/** Call once at app start: shows a push as a local notification while the app is foregrounded. */
+export function watchForegroundPushMessages() {
+  if (Platform.OS !== 'android') return () => {};
+  return onMessage(getMessaging(), (remoteMessage) => void handleNopsPushMessage(remoteMessage.data ?? {}));
+}
 
 // shortcut: Android only (FCM, google-services.json is in place). iOS uses raw APNs via
 // @react-native-community/push-notification-ios separately, not wired here yet.

@@ -15,7 +15,7 @@
  * <https://www.gnu.org/licenses/>.
  */
 
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar, View } from 'react-native';
@@ -27,6 +27,7 @@ import { useAutoLock } from '@/lib/autoLock';
 import { PrivacyCover } from '@/components/PrivacyCover';
 import { DashboardProvider } from '@/lib/dashboard';
 import { resetAccountPrefs } from '@/lib/prefs';
+import { watchForegroundPushMessages } from '@/lib/notifications';
 import { navRef, router } from '@/lib/router';
 import { SessionProvider, useSession } from '@/lib/session';
 import { MAX_W, useColumn } from '@/theme/layout';
@@ -51,6 +52,7 @@ function Root() {
   const { ready, colors, scheme } = useTheme();
   const { landscape, left, right } = useColumn();
   useAutoLock();
+  useEffect(() => watchForegroundPushMessages(), []);
   const { session, clear } = useSession();
   const onUnlinked = useCallback(() => {
     void (async () => {
