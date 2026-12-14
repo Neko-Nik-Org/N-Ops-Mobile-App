@@ -19,7 +19,9 @@ import { createDrawerNavigator } from '@react-navigation/drawer';
 import { View, useWindowDimensions } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
+import { CallLayer } from '@/components/CallLayer';
 import { DrawerContent } from '@/components/DrawerContent';
+import { CallsProvider } from '@/lib/callState';
 import { HIDDEN, MENU } from '@/lib/menu';
 import { Redirect } from '@/lib/router';
 import { useSession } from '@/lib/session';
@@ -27,6 +29,7 @@ import { PERMANENT_W } from '@/theme/layout';
 import { useTheme } from '@/theme/ThemeProvider';
 import Alerts from './tabs/alerts';
 import Approvals from './tabs/approvals';
+import Calls from './tabs/calls';
 import Home from './tabs/home';
 import Logs from './tabs/logs';
 import Metrics from './tabs/metrics';
@@ -41,7 +44,7 @@ import Workflows from './tabs/workflows';
 const Drawer = createDrawerNavigator();
 
 const built: Record<string, React.ComponentType> = {
-  home: Home, servers: Servers, server: Server, services: Services, metrics: Metrics, logs: Logs, workflows: Workflows,
+  home: Home, calls: Calls, servers: Servers, server: Server, services: Services, metrics: Metrics, logs: Logs, workflows: Workflows,
   tools: Tools, approvals: Approvals, vault: Vault, alerts: Alerts, profile: Profile,
 };
 const items = [...MENU.flatMap((g) => g.items), ...HIDDEN];
@@ -50,7 +53,11 @@ export default function Tabs() {
   const { session, status } = useSession();
   // The data itself is loaded by DashboardProvider in App.tsx, already during the splash.
   if (status === 'ready' && !session) return <Redirect href="/scan" />;
-  return <TabsInner />;
+  return (
+    <CallsProvider>
+      <TabsInner />
+    </CallsProvider>
+  );
 }
 
 function TabsInner() {
@@ -74,6 +81,7 @@ function TabsInner() {
           <Drawer.Screen key={it.name} name={it.name} component={built[it.name]} options={{ title: it.title }} />
         ))}
       </Drawer.Navigator>
+      <CallLayer />
     </View>
   );
 }

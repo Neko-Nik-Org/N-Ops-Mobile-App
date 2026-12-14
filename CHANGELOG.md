@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Calls (sample data until the Main API has call endpoints and a media server), following the Admin UI: a Calls page with calls you can join, the team and saved groups; incoming calls with quick replies; an in-call screen with your camera preview, mute, captions, transcript, people, add people and screen sharing (one at a time, with a 15 s hand-over), which shrinks to a pill. No audio or video is sent and nothing is kept. Screen sharing is a preview: the phone's screen is not captured. Go live, Panic call and picking audio devices are not included.
 - Vault, following the Admin UI for what the API supports: a searchable project list scoped by the tag picker, project environments, and a project page with that environment's variables (filter, sort, reveal, copy, `.env` import and export to the clipboard) and a page per variable with versions, rollback and delete. Revealing, copying, exporting, rolling back and deleting ask for Face ID / PIN.
 - Landscape on every screen (including iPhone) and a layout for tablets: a centered column in
   portrait, full width in landscape, and a permanent side drawer from 900 px wide.

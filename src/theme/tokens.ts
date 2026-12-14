@@ -169,6 +169,15 @@ export const brand = {
   onMint: '#06281F',
   gradient: 'linear-gradient(90deg, #4CF2C0, #8A7CFF)',
   gradientDiagonal: 'linear-gradient(135deg, #4CF2C0, #8A7CFF)',
+  /** Call screens: avatar and video-placeholder colours per person, and the hang-up red. */
+  callTones: {
+    mint: { bg: 'rgba(76,242,192,0.15)', fg: '#4CF2C0', tile: '#142A2A' },
+    violet: { bg: 'rgba(138,124,255,0.22)', fg: '#8A7CFF', tile: '#1E1B36' },
+    amber: { bg: 'rgba(255,181,71,0.18)', fg: '#C27C00', tile: '#2A2416' },
+    pink: { bg: 'rgba(255,107,129,0.18)', fg: '#E5485F', tile: '#2A1625' },
+    grey: { bg: 'rgba(139,151,166,0.20)', fg: '#8A929C', tile: '#16202B' },
+  },
+  callDanger: '#E5485F',
   /** The camera screen is dark in both themes. */
   camera: {
     bg: '#05080C',

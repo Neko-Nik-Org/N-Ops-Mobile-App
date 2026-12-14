@@ -30,7 +30,12 @@ export interface MenuGroup {
 
 /** The side menu from the design. Users, roles, invites and tags stay in the web admin. */
 export const MENU: MenuGroup[] = [
-  { items: [{ name: 'home', title: 'Home', icon: 'home' }] },
+  {
+    items: [
+      { name: 'home', title: 'Home', icon: 'home' },
+      { name: 'calls', title: 'Calls', icon: 'call' },
+    ],
+  },
   {
     title: 'Infrastructure',
     items: [

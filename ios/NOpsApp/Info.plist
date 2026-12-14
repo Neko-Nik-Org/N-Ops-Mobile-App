@@ -43,7 +43,7 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>N-Ops uses the camera to scan the QR code that links this app to your account.</string>
+	<string>N-Ops uses the camera to scan the QR code that links this app to your account, and to show your video on calls.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>N-Ops uses Face ID to unlock the app and confirm approvals.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

@@ -19,12 +19,14 @@ import type { DrawerContentComponentProps } from '@react-navigation/drawer';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ONGOING } from '@/lib/calls';
 import { useDashboard } from '@/lib/dashboard';
 import { hasPin } from '@/lib/pin';
 import { router } from '@/lib/router';
 import { MENU, type MenuItem } from '@/lib/menu';
 import { useSession } from '@/lib/session';
 import { useTheme } from '@/theme/ThemeProvider';
+import { brand } from '@/theme/tokens';
 import { Icon } from './Icon';
 import { LogoMark } from './Logo';
 import { Text } from './Text';
@@ -39,7 +41,7 @@ export function DrawerContent({ state, navigation }: DrawerContentComponentProps
   const waiting = (data?.approvals ?? []).filter((a) => !approvedIds.has(a.id)).length;
   // Only what the API reports: server total and waiting approvals.
   const count = (name: string) => (name === 'servers' && data?.fleet.total ? String(data.fleet.total) : '');
-  const badge = (name: string) => (name === 'approvals' && waiting ? waiting : 0);
+  const badge = (name: string) => (name === 'approvals' ? waiting : name === 'calls' ? ONGOING.length : 0);
 
   const go = (name: string) => {
     navigation.navigate(name);
@@ -69,7 +71,7 @@ export function DrawerContent({ state, navigation }: DrawerContentComponentProps
           </Text>
         ) : null}
         {n ? (
-          <View style={[styles.badge, { backgroundColor: colors.violet }]}>
+          <View style={[styles.badge, { backgroundColor: it.name === 'calls' ? brand.mint : colors.violet }]}>
             <Text f="body700" size={11} lh={18} color="#0B1118" align="center">
               {n}
             </Text>

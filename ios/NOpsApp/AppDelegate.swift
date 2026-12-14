@@ -16,7 +16,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
   }
 
   func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
-    RNCPushNotificationIOS.didFailToRegisterForRemoteNotifications(withError: error)
+    RNCPushNotificationIOS.didFailToRegisterForRemoteNotificationsWithError(error)
   }
 
   func application(
